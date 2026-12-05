@@ -1,0 +1,238 @@
+import { COLORS } from '../lib/constants.js';
+import { formatCurrency, formatNumber, formatResidents } from '../lib/format.js';
+
+function Stat({ label, value, detail }) {
+  return (
+    <div className="stat">
+      <span>{label}</span>
+      <strong>{value}</strong>
+      {detail ? <small>{detail}</small> : null}
+    </div>
+  );
+}
+
+export default function StoryDrawer({
+  stage,
+  collapsed,
+  onToggleCollapsed,
+  onExplorePilot,
+  onBackToCity,
+  summary,
+  errors,
+  loading,
+  selection,
+  children,
+}) {
+  const isPilot = stage === 'pilot';
+
+  return (
+    <aside className={`drawer ${collapsed ? 'drawer-collapsed' : ''}`} aria-label="Project story and controls">
+      <div className="drawer-header">
+        <div>
+          <p className="eyebrow">NYC urban stormwater flooding</p>
+          <h1>Smart Stormwater Hub</h1>
+          <p className="subtitle">Two-stage screening and Brownsville pilot map</p>
+        </div>
+        <button className="icon-button" type="button" onClick={onToggleCollapsed} aria-label={collapsed ? 'Expand panel' : 'Collapse panel'}>
+          {collapsed ? '›' : '‹'}
+        </button>
+      </div>
+
+      {!collapsed ? (
+        <div className="drawer-body">
+          <div className="stage-tabs" role="tablist" aria-label="Map stage">
+            <button type="button" className={!isPilot ? 'active' : ''} onClick={onBackToCity}>
+              1 · Citywide screening
+            </button>
+            <button type="button" className={isPilot ? 'active' : ''} onClick={onExplorePilot}>
+              2 · Brownsville pilot
+            </button>
+          </div>
+
+          {loading ? <p className="notice">Loading map layers…</p> : null}
+          {errors?.length ? (
+            <div className="notice notice-error" role="alert">
+              <strong>Some layers did not load.</strong>
+              <ul>
+                {errors.map((error) => (
+                  <li key={error.id}>{error.message}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {!isPilot ? (
+            <>
+              <section className="story-section">
+                <h2>Citywide GIS screening</h2>
+                <p>
+                  The first view compares Neighborhood Tabulation Areas across New York City and
+                  highlights five shortlisted neighborhoods for a stormwater hub pilot. Brownsville
+                  is selected for the pilot stage; Annadale–Huguenot–Prince&apos;s Bay is the
+                  Staten Island shortlisted area at the southern end of the city.
+                </p>
+                <div className="stat-grid">
+                  <Stat label="Shortlisted areas" value={summary.candidateCount} detail="matched to 2020 NTAs" />
+                  <Stat label="Pilot" value="Brownsville" detail="Brooklyn · BK1602" />
+                  <Stat label="Citywide NTAs" value="262" detail="DCP 2020 boundaries" />
+                  <Stat label="Pilot approach" value="Zoom to site" detail="parks, COLP, GI, flood" />
+                </div>
+              </section>
+
+              <section className="story-section">
+                <h2>Shortlist</h2>
+                <div className="candidate-list">
+                  {summary.candidates.map((feature) => {
+                    const properties = feature.properties || {};
+                    const pilot = properties.screening_status === 'pilot_selected';
+                    return (
+                      <div className="candidate-row" key={properties.nta2020 || properties.ntaname}>
+                        <span
+                          className="swatch"
+                          style={{ background: pilot ? COLORS.pilotFill : COLORS.candidateFill }}
+                        />
+                        <div>
+                          <strong>{properties.ntaname}</strong>
+                          <small>
+                            {properties.borough} · {properties.nta2020}
+                            {pilot ? ' · selected pilot' : ''}
+                          </small>
+                          {properties.exposure_note ? <small>{properties.exposure_note}</small> : null}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="fine-print">
+                  Click Brownsville on the map or use the pilot card below to fly to the neighborhood
+                  scale. Click any other shortlisted area to read its screening card.
+                </p>
+              </section>
+
+              <button className="primary-card" type="button" onClick={onExplorePilot}>
+                <span>Explore Brownsville Pilot</span>
+                <strong>Fly to official boundaries, flood areas, COLP, and 7 Smart Hub candidates →</strong>
+              </button>
+            </>
+          ) : (
+            <>
+              <section className="story-section">
+                <h2>Brownsville pilot</h2>
+                <p>
+                  The pilot view uses the team&apos;s official ArcGIS boundaries and site layers:
+                  Brownsville, the NYC DEP Brownsville South Cloudburst Hub, 11 flood-exposed COLP
+                  records, and 7 final non-overlapping Smart Hub candidates.
+                </p>
+                <div className="stat-grid">
+                  <Stat
+                    label="Flood-exposed COLP"
+                    value={formatNumber(summary.colpAllTotal)}
+                    detail={`${formatNumber(summary.colpGardenRecords)} garden parcels · ${formatNumber(summary.colpFinalTotal)} counted separately`}
+                  />
+                  <Stat
+                    label="Final hub sites"
+                    value={formatNumber(summary.hubsTotal)}
+                    detail={`${formatNumber(summary.hubsByType?.community_garden)} gardens · ${formatNumber(summary.hubsByType?.open_space)} open space · ${formatNumber(summary.hubsByType?.vacant_lot)} vacant lots`}
+                  />
+                  <Stat
+                    label="Inside Cloudburst Hub"
+                    value={formatNumber(summary.hubsInside)}
+                    detail={`${formatNumber(summary.hubsOutside)} hub candidates outside the boundary`}
+                  />
+                  <Stat
+                    label="Green infrastructure"
+                    value={formatNumber(summary.giTotal)}
+                    detail="DEP assets in pilot envelope"
+                  />
+                </div>
+                {summary.acs?.hasAcs ? (
+                  <div className="stat-grid acs-stat-grid">
+                    <Stat
+                      label="Pilot tract population"
+                      value={formatNumber(summary.acs.totalPopulation)}
+                      detail={`Sum across ${formatNumber(summary.acs.tractTotal)} tracts · avg ${formatNumber(summary.acs.meanTractPopulation)} / tract`}
+                    />
+                    <Stat
+                      label="Median household income"
+                      value={formatCurrency(summary.acs.meanMedianIncome)}
+                      detail={`Mean of tract medians · median of medians ${formatCurrency(summary.acs.medianOfMedians)}`}
+                    />
+                  </div>
+                ) : null}
+                <p className="fine-print">
+                  Accounting: 11 COLP flood-exposed parcel records include 8 that overlap the 4
+                  community gardens. Those garden parcels are not counted again. The remaining 3 COLP
+                  sites (1 open space + 2 vacant lots) are analyzed separately and, together with the
+                  4 gardens, make the 7 final Smart Hub candidates.
+                </p>
+                {summary.acs?.hasAcs ? (
+                  <p className="fine-print">
+                    Demographics: {formatResidents(summary.acs.totalPopulation)} across the Brownsville
+                    pilot tracts, with mean tract median household income{' '}
+                    {formatCurrency(summary.acs.meanMedianIncome)}. Source:{' '}
+                    {summary.acs.citation}.
+                  </p>
+                ) : null}
+                {summary.floodPlaceholder ? (
+                  <p className="notice">
+                    The flood layer is currently a placeholder. Replace
+                    <code> public/data/brownsville_flood_zones.geojson </code>
+                    with the clipped official layer from dataset 9i7c-xyvv when it is ready.
+                  </p>
+                ) : null}
+              </section>
+
+              <section className="story-section">
+                <h2>Reading the pilot layers</h2>
+                <ul className="reading-list">
+                  <li>
+                    <strong style={{ color: COLORS.floodDeep }}>Deep blue</strong> marks modelled deep
+                    flooding; lighter blue marks nuisance flooding.
+                  </li>
+                  <li>
+                    <strong style={{ color: COLORS.hubGarden }}>Green</strong>,{' '}
+                    <strong style={{ color: COLORS.hubOpenSpace }}>blue</strong>, and{' '}
+                    <strong style={{ color: COLORS.hubVacant }}>amber</strong> mark Smart Hub
+                    candidates by space type (community garden, open space, vacant lot).
+                  </li>
+                  <li>
+                    <strong style={{ color: COLORS.hubOutsideStroke }}>Red outlines</strong> mark Smart
+                    Hub candidates outside the Cloudburst Hub boundary.
+                  </li>
+                  <li>
+                    The gold outline is the official traced Brownsville South Cloudburst Hub boundary.
+                  </li>
+                </ul>
+              </section>
+
+              <button className="secondary-card" type="button" onClick={onBackToCity}>
+                ← Back to citywide screening
+              </button>
+            </>
+          )}
+
+          {children}
+
+          {selection ? <div className="drawer-selection-anchor" /> : null}
+
+          <section className="story-section sources">
+            <h2>Data and methods</h2>
+            <p>
+              Official Brownsville, Cloudburst Hub, COLP, and Smart Hub layers come from
+              <code> GIS_layers/</code> via <code>scripts/convert_shapefiles.py</code> (WGS84 GeoJSON in
+              <code> public/data/custom/</code>). Supporting Open Data layers still come from
+              <code> scripts/fetch_data.py</code>.
+            </p>
+            <ul>
+              <li>Official Brownsville and South Cloudburst Hub boundaries</li>
+              <li>11 flood-exposed COLP records and 3 separately analyzed COLP sites</li>
+              <li>7 final Smart Hub candidates by space type</li>
+              <li>NYC Parks, DEP Green Infrastructure, and Stormwater Flood Maps</li>
+              <li>U.S. Census Bureau, 2020–2024 ACS 5-Year Estimates (population &amp; income)</li>
+            </ul>
+          </section>
+        </div>
+      ) : null}
+    </aside>
+  );
+}
