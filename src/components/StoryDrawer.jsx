@@ -97,10 +97,10 @@ export default function StoryDrawer({
               <section className="story-section">
                 <h2>Citywide GIS screening</h2>
                 <p>
-                  The first view compares Neighborhood Tabulation Areas across New York City and
-                  highlights five shortlisted neighborhoods for a stormwater hub pilot. Brownsville
-                  is selected for the pilot stage; Annadale–Huguenot–Prince&apos;s Bay is the
-                  Staten Island shortlisted area at the southern end of the city.
+                  The citywide view keeps Brownsville as the selected pilot and shortlists four
+                  Staten Island neighborhoods: Annadale–Huguenot–Prince&apos;s Bay–Woodrow, New
+                  Dorp–Midland Beach, Great Kills–Eltingville, and Todt Hill–Emerson Hill–Lighthouse
+                  Hill–Manor Heights. Counts are Parks properties and city-owned COLP parcels.
                 </p>
                 <div className="stat-grid">
                   <Stat label="Shortlisted areas" value={summary.candidateCount} detail="matched to 2020 NTAs" />
@@ -126,9 +126,11 @@ export default function StoryDrawer({
                           <strong>{properties.ntaname}</strong>
                           <small>
                             {properties.borough} · {properties.nta2020}
-                            {pilot ? ' · selected pilot' : ''}
+                            {pilot ? ' · selected pilot' : ' · shortlisted'}
                           </small>
-                          {properties.exposure_note ? <small>{properties.exposure_note}</small> : null}
+                          <small>
+                            {properties.parks_count} Parks · {properties.colp_count} COLP
+                          </small>
                         </div>
                       </div>
                     );

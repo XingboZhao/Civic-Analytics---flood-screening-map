@@ -47,7 +47,8 @@ export function candidateSelection(feature) {
       row('2020 NTA code', properties.nta2020),
       row('Community district', properties.cdtaname),
       row('Screening status', isPilot ? 'Selected for Brownsville pilot' : 'Shortlisted'),
-      row('Flood context', properties.exposure_note),
+      row('Parks', properties.parks_count),
+      row('COLP', properties.colp_count),
     ],
     note:
       properties.exposure_source ||

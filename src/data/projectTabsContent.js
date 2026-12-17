@@ -291,7 +291,7 @@ export const resultsContent = {
     },
   ],
   findings: [
-    'Five neighborhoods were shortlisted across the five boroughs. Brownsville is the Stage 2 pilot.',
+    'Brownsville is the Stage 2 pilot. The other four shortlisted neighborhoods are Staten Island NTAs: Annadale–Huguenot–Prince’s Bay–Woodrow, New Dorp–Midland Beach, Great Kills–Eltingville, and Todt Hill–Emerson Hill–Lighthouse Hill–Manor Heights.',
     'Brownsville has 11 flood-exposed COLP records. Eight of those parcels overlap the four community gardens and are not counted again. The other three—one open space and two vacant lots—are analyzed separately. With the four gardens, that is seven non-overlapping sites.',
     'Five of the seven final sites sit outside the NYC DEP Brownsville South Cloudburst Hub boundary. Those sites show room for distributed rainwater harvesting beyond the official hub footprint. The two vacant lots fall inside the boundary.',
     'The 14 Brownsville pilot tracts provide the equity context: total population and median household income from the U.S. Census Bureau, 2020–2024 ACS 5-Year Estimates.',

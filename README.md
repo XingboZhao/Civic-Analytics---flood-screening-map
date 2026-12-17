@@ -7,8 +7,10 @@ Brooklyn.
 - **Stage 1 — Citywide screening (initial load):** light CARTO Positron
   basemap, all 262 DCP 2020 Neighborhood Tabulation Areas (NTAs), and the 5
   shortlisted candidate neighborhoods. Brownsville (BK1602) is the selected
-  pilot; Annadale–Huguenot–Prince's Bay (SI0304, Staten Island) is the
-  southern shortlisted area. A collapsible story drawer summarizes the
+  pilot (4 Parks, 11 COLP). The yellow shortlist is four Staten Island NTAs:
+  Annadale–Huguenot–Prince's Bay–Woodrow (SI0304), New Dorp–Midland Beach
+  (SI0202), Great Kills–Eltingville (SI0302), and Todt Hill–Emerson
+  Hill–Lighthouse Hill–Manor Heights (SI0203). A collapsible story drawer summarizes the
   screening and carries the **Explore Brownsville Pilot** card.
 - **Stage 2 — Brownsville pilot:** clicking Brownsville on the map, the stage
   tab, or the pilot card flies smoothly to Brownsville and switches to

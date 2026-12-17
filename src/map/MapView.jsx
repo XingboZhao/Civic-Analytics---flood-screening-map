@@ -68,26 +68,20 @@ function cityPadding() {
   if (window.innerWidth <= 760) {
     return { top: 64, bottom: 220, left: 16, right: 16 };
   }
-  return { top: 40, bottom: 40, left: 420, right: 40 };
+  return { top: 48, bottom: 48, left: 480, right: 56 };
 }
 
 function fitCityView(map, candidates, animate) {
   const bounds = collectionBounds(candidates);
-  const west = Math.min(bounds?.[0] ?? CITY_FRAME[0], CITY_FRAME[0]);
-  const south = Math.min(bounds?.[1] ?? CITY_FRAME[1], CITY_FRAME[1]);
-  const east = Math.max(bounds?.[2] ?? CITY_FRAME[2], CITY_FRAME[2]);
-  const north = Math.max(bounds?.[3] ?? CITY_FRAME[3], CITY_FRAME[3]);
-  map.fitBounds(
-    [
-      [west, south],
-      [east, north],
-    ],
-    {
-      padding: cityPadding(),
-      duration: animate ? 1400 : 0,
-      essential: true,
-    },
-  );
+  const box = bounds
+    ? [[bounds[0], bounds[1]], [bounds[2], bounds[3]]]
+    : [[CITY_FRAME[0], CITY_FRAME[1]], [CITY_FRAME[2], CITY_FRAME[3]]];
+  map.fitBounds(box, {
+    padding: cityPadding(),
+    duration: animate ? 1400 : 0,
+    essential: true,
+    maxZoom: 12,
+  });
 }
 
 function setLayerVisibility(map, layerId, show) {
@@ -131,7 +125,7 @@ function applyTractChoropleth(map, collection, tractMode) {
 function popupHtml(selection) {
   const rows = (selection.rows || [])
     .filter((item) => item.value && item.value !== 'Not listed')
-    .slice(0, 4)
+    .slice(0, 6)
     .map(
       (item) =>
         `<div class="popup-row"><span>${escapeHtml(item.label)}</span><strong>${escapeHtml(item.value)}</strong></div>`,
