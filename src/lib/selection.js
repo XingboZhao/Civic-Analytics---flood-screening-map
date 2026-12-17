@@ -215,6 +215,16 @@ export function buildSelection(layerId, feature) {
 
   if (layerId.startsWith('hubs-')) {
     const inventory = findInventorySite(properties);
+    const listSiteId =
+      {
+        'garden-1': 'G1',
+        'garden-2': 'G3',
+        'garden-3': 'G2',
+        'garden-4': 'G4',
+        P1: 'P1',
+        'vacant-1': 'R1',
+        'vacant-2': 'R2',
+      }[properties.site_id] || inventory?.siteId || null;
     const outside = inventory
       ? inventory.cloudburstOverlap.startsWith('Outside')
       : properties.outside_hub === true;
@@ -225,6 +235,7 @@ export function buildSelection(layerId, feature) {
         : null;
     return {
       kind: 'smart-hub',
+      siteId: listSiteId,
       title: cleanText(
         inventory?.siteName || properties.site_name || properties.name,
         'Smart Hub candidate',

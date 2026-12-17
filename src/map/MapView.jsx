@@ -15,6 +15,12 @@ import { COLORS } from '../lib/constants.js';
 import { TRACT_MODES, buildTractFillColorExpression } from '../lib/tracts.js';
 import { INTERACTIVE_LAYERS, SOURCE_IDS, buildMapStyle } from './style.js';
 
+const HUB_MARKER_LAYERS = new Set([
+  'hubs-garden-marker',
+  'hubs-open-marker',
+  'hubs-vacant-marker',
+]);
+
 const LAYER_VISIBILITY = [
   { key: 'ntas', layers: ['ntas-fill', 'ntas-line'] },
   { key: 'candidates', layers: ['candidates-fill', 'candidates-line'] },
@@ -142,6 +148,7 @@ export default function MapView({
   selection,
   onSelect,
   onStageChange,
+  onRecommendSite,
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -153,6 +160,7 @@ export default function MapView({
   const dataRef = useRef(data);
   const onSelectRef = useRef(onSelect);
   const onStageChangeRef = useRef(onStageChange);
+  const onRecommendSiteRef = useRef(onRecommendSite);
   const previousStageRef = useRef(stage);
 
   stageRef.current = stage;
@@ -161,6 +169,7 @@ export default function MapView({
   dataRef.current = data;
   onSelectRef.current = onSelect;
   onStageChangeRef.current = onStageChange;
+  onRecommendSiteRef.current = onRecommendSite;
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return undefined;
@@ -216,8 +225,9 @@ export default function MapView({
         'flood-fill-deep',
         'flood-fill-nuisance',
       ]);
-      let feature = features[0];
-      if (envelopeLayerIds.has(feature.layer?.id)) {
+      const markerHit = features.find((item) => HUB_MARKER_LAYERS.has(item.layer?.id));
+      let feature = markerHit || features[0];
+      if (!markerHit && envelopeLayerIds.has(feature.layer?.id)) {
         const tractHit = features.find((item) =>
           String(item.layer?.id || '').startsWith('tracts-'),
         );
@@ -236,6 +246,10 @@ export default function MapView({
         .setLngLat(event.lngLat)
         .setHTML(popupHtml(nextSelection))
         .addTo(map);
+
+      if (HUB_MARKER_LAYERS.has(feature.layer?.id) && nextSelection?.siteId) {
+        onRecommendSiteRef.current?.(nextSelection.siteId);
+      }
 
       if (
         stageRef.current === STAGES.city &&

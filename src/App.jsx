@@ -12,6 +12,8 @@ import MapView from './map/MapView.jsx';
 export default function App() {
   const [panel, setPanel] = useState('map');
   const [stage, setStage] = useState(STAGES.city);
+  const [sidebarTab, setSidebarTab] = useState('city');
+  const [recommendedSiteId, setRecommendedSiteId] = useState('G1');
   const [drawerCollapsed, setDrawerCollapsed] = useState(false);
   const [visibility, setVisibility] = useState(DEFAULT_VISIBILITY);
   const [tractMode, setTractMode] = useState(TRACT_MODE_DEFAULT || TRACT_MODES.income);
@@ -41,6 +43,14 @@ export default function App() {
   const explorePilot = () => {
     if (selection && selection.kind !== 'candidate') setSelection(null);
     setPanel('map');
+    setSidebarTab('pilot');
+    setStage(STAGES.pilot);
+  };
+  const openSiteDetails = (siteId = 'G1') => {
+    setRecommendedSiteId(siteId || 'G1');
+    setPanel('map');
+    setDrawerCollapsed(false);
+    setSidebarTab('sites');
     setStage(STAGES.pilot);
   };
   const viewCandidatesOnMap = () => {
@@ -49,7 +59,12 @@ export default function App() {
   };
   const backToCity = () => {
     setSelection(null);
+    setSidebarTab('city');
     setStage(STAGES.city);
+  };
+  const handleStageChange = (nextStage) => {
+    setStage(nextStage);
+    setSidebarTab(nextStage === STAGES.pilot ? 'pilot' : 'city');
   };
 
   const toggleLayer = (layerId) => {
@@ -77,7 +92,8 @@ export default function App() {
         tractMode={tractMode}
         selection={selection}
         onSelect={setSelection}
-        onStageChange={setStage}
+        onStageChange={handleStageChange}
+        onRecommendSite={openSiteDetails}
       />
 
       <MapLegend
@@ -89,7 +105,11 @@ export default function App() {
       />
 
       <div className="stage-chip" aria-live="polite">
-        {stage === STAGES.city ? 'Stage 1 · Citywide screening' : 'Stage 2 · Brownsville pilot'}
+        {sidebarTab === 'sites'
+          ? 'Site details · Brownsville pilot'
+          : stage === STAGES.city
+            ? 'Stage 1 · Citywide screening'
+            : 'Stage 2 · Brownsville pilot'}
       </div>
 
       <StoryDrawer
@@ -99,6 +119,10 @@ export default function App() {
         stage={stage}
         collapsed={drawerCollapsed}
         onToggleCollapsed={() => setDrawerCollapsed((value) => !value)}
+        sidebarTab={sidebarTab}
+        recommendedSiteId={recommendedSiteId}
+        onRecommendedSiteChange={setRecommendedSiteId}
+        onOpenSites={() => openSiteDetails(recommendedSiteId || 'G1')}
         onExplorePilot={explorePilot}
         onBackToCity={backToCity}
         summary={summary}

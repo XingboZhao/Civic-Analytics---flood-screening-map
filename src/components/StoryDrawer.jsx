@@ -3,6 +3,7 @@ import { PANEL_TABS } from '../data/projectTabsContent.js';
 import { COLORS } from '../lib/constants.js';
 import { formatCurrency, formatNumber, formatResidents } from '../lib/format.js';
 import ProjectPanels from './ProjectPanels.jsx';
+import SiteDetails from './SiteDetails.jsx';
 
 function Stat({ label, value, detail }) {
   return (
@@ -19,6 +20,10 @@ export default function StoryDrawer({
   onPanelChange,
   onViewCandidates,
   stage,
+  sidebarTab = 'city',
+  recommendedSiteId = 'G1',
+  onRecommendedSiteChange,
+  onOpenSites,
   collapsed,
   onToggleCollapsed,
   onExplorePilot,
@@ -35,7 +40,7 @@ export default function StoryDrawer({
 
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
-  }, [panel, stage]);
+  }, [panel, stage, sidebarTab, recommendedSiteId]);
 
   return (
     <aside className={`drawer ${collapsed ? 'drawer-collapsed' : ''}`} aria-label="Project story and controls">
@@ -72,11 +77,14 @@ export default function StoryDrawer({
           {isMap ? (
           <div id="panel-panel-map" role="tabpanel" aria-labelledby="panel-tab-map">
           <div className="stage-tabs" role="tablist" aria-label="Map stage">
-            <button type="button" className={!isPilot ? 'active' : ''} onClick={onBackToCity}>
+            <button type="button" className={sidebarTab === 'city' ? 'active' : ''} onClick={onBackToCity}>
               1 · Citywide
             </button>
-            <button type="button" className={isPilot ? 'active' : ''} onClick={onExplorePilot}>
+            <button type="button" className={sidebarTab === 'pilot' ? 'active' : ''} onClick={onExplorePilot}>
               2 · Brownsville pilot
+            </button>
+            <button type="button" className={sidebarTab === 'sites' ? 'active' : ''} onClick={onOpenSites}>
+              3 · Site details & recommendations
             </button>
           </div>
 
@@ -92,7 +100,9 @@ export default function StoryDrawer({
             </div>
           ) : null}
 
-          {!isPilot ? (
+          {sidebarTab === 'sites' ? (
+            <SiteDetails siteId={recommendedSiteId} onSiteChange={onRecommendedSiteChange} />
+          ) : !isPilot ? (
             <>
               <section className="story-section">
                 <h2>Citywide GIS screening</h2>
@@ -229,10 +239,11 @@ export default function StoryDrawer({
             </>
           )}
 
-          {children}
+          {sidebarTab === 'sites' ? null : children}
 
-          {selection ? <div className="drawer-selection-anchor" /> : null}
+          {selection && sidebarTab !== 'sites' ? <div className="drawer-selection-anchor" /> : null}
 
+          {sidebarTab === 'sites' ? null : (
           <section className="story-section sources">
             <h2>Data and methods</h2>
             <p>
@@ -249,6 +260,7 @@ export default function StoryDrawer({
               <li>U.S. Census Bureau, 2020–2024 ACS 5-Year Estimates (population &amp; income)</li>
             </ul>
           </section>
+          )}
           </div>
           ) : (
             <div id={`panel-panel-${panel}`} role="tabpanel" aria-labelledby={`panel-tab-${panel}`}>
