@@ -38,7 +38,7 @@ export const aboutContent = {
     {
       heading: 'Why Brownsville',
       paragraphs: [
-        'Brownsville (BK1602) is the selected pilot. It sits beside the NYC DEP Brownsville South Cloudburst Hub, so the map can compare that official project boundary with a wider set of flood-exposed public sites. Screening keeps 11 flood-exposed COLP records, then rolls 8 garden parcels into 4 community gardens so they are not double-counted. The remaining 3 COLP sites (1 open space and 2 vacant lots) stay separate. Together they are the 7 final Smart Hub candidates.',
+        'Brownsville (BK1602) is the selected pilot. It sits beside the NYC DEP Brownsville South Cloudburst Hub, so the map can compare that official project boundary with a wider set of flood-exposed public sites. Screening keeps 11 flood-exposed COLP records, then rolls 8 garden parcels into 4 community gardens so they are not double-counted. The remaining 3 COLP sites (1 open space and 2 vacant lots) stay separate. Together they are the 7 final screened sites.',
       ],
     },
   ],
@@ -56,8 +56,8 @@ export const aboutContent = {
     teamNote:
       'Prototype built for the GIS and civic stormwater team. Replace this note with names, roles, and affiliations.',
     methods: [
-      'Eleven flood-exposed city-owned (COLP) parcel records include 8 that sit on the 4 community gardens. Those garden parcels are not counted again. The other 3 records — 1 open space and 2 vacant lots — stay separate. Together with the 4 gardens, they are the 7 candidate sites.',
-      'Official Brownsville, Cloudburst Hub, COLP, and candidate-site layers come from GIS_layers/ via scripts/convert_shapefiles.py (WGS84 GeoJSON in public/data/custom/). Supporting open-data layers come from scripts/fetch_data.py.',
+      'Eleven flood-exposed city-owned (COLP) parcel records include 8 that sit on the 4 community gardens. Those garden parcels are not counted again. The other 3 records — 1 open space and 2 vacant lots — stay separate. Together with the 4 gardens, they are the 7 screened sites.',
+      'Official Brownsville, Cloudburst Hub, COLP, and screened-site layers come from GIS_layers/ via scripts/convert_shapefiles.py (WGS84 GeoJSON in public/data/custom/). Supporting open-data layers come from scripts/fetch_data.py.',
       'Demographics use U.S. Census Bureau 2020–2024 ACS 5-Year Estimates. The Brownsville income figure is the mean of tract median household incomes, not a single household.',
       'Flood areas are the NYC Stormwater Flood Maps, moderate flood with current sea levels. Site overlap is the share of each public site that intersects that modelled flood layer.',
     ],
@@ -273,7 +273,7 @@ export function findInventorySite(properties = {}) {
 export const resultsContent = {
   title: 'Results',
   lead:
-    'Screening narrowed a citywide shortlist to a Brownsville pilot, then reconciled flood-exposed public land into seven non-overlapping Smart Hub candidates.',
+    'Screening narrowed a citywide shortlist to a Brownsville pilot, then reconciled flood-exposed public land into seven non-overlapping screened sites.',
   cards: [
     {
       label: 'Shortlisted neighborhoods',
@@ -302,6 +302,6 @@ export const resultsContent = {
     'Five of the seven final sites sit outside the NYC DEP Brownsville South Cloudburst Hub boundary. Those sites show room for distributed rainwater harvesting beyond the official hub footprint. The two vacant lots fall inside the boundary.',
     'The 14 Brownsville pilot tracts provide the equity context: total population and median household income from the U.S. Census Bureau, 2020–2024 ACS 5-Year Estimates.',
   ],
-  viewMapLabel: 'View Candidate Sites on Map',
-  viewMapDetail: 'Opens the Brownsville pilot with the seven Smart Hub candidates.',
+  viewMapLabel: 'View screened sites on map',
+  viewMapDetail: 'Opens the Brownsville pilot with the seven screened sites.',
 };

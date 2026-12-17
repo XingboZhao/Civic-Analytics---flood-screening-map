@@ -169,7 +169,7 @@ export default function StoryDrawer({
               <section className="story-section">
                 <h2>Brownsville pilot</h2>
                 <p>
-                  Heavy rain on public land: flood areas, parks, and 7 candidate sites. Amber circles
+                  Heavy rain on public land: flood areas, parks, and 7 screened sites. Amber circles
                   are inside the Cloudburst Hub. Crimson circles are outside it.
                 </p>
                 <div className="stat-grid">
@@ -179,7 +179,7 @@ export default function StoryDrawer({
                     detail="public land the city can use"
                   />
                   <Stat
-                    label="Candidate sites"
+                    label="Screened sites"
                     value={formatNumber(summary.hubsTotal)}
                     detail={`${formatNumber(summary.hubsInside)} inside the hub · ${formatNumber(summary.hubsOutside)} outside`}
                   />

@@ -55,7 +55,7 @@ export const DATA_SOURCES = [
   },
   {
     id: 'hubs',
-    label: 'Smart Hub candidate sites',
+    label: 'Screened sites',
     path: publicUrl('data/custom/smart_hub_candidates.geojson'),
   },
 ];

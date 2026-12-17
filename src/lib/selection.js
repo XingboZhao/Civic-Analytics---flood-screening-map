@@ -154,7 +154,7 @@ export function buildSelection(layerId, feature) {
       ],
       note:
         properties.space_type === 'community_garden'
-          ? 'This city-owned lot is part of a community garden already counted as a candidate site.'
+          ? 'This city-owned lot is part of a community garden already counted as a screened site.'
           : 'A city-owned lot in a modelled flood area.',
       feature,
     };
@@ -249,11 +249,11 @@ export function buildSelection(layerId, feature) {
       siteId: listSiteId,
       title: cleanText(
         inventory?.siteName || properties.site_name || properties.name,
-        'Smart Hub candidate',
+        'Screened site',
       ),
       badge: inventory
         ? `${inventory.siteId} · ${outside ? 'Outside the Cloudburst Hub' : 'Inside the Cloudburst Hub'}`
-        : `${properties.space_type_label || 'Hub candidate'} · ${outside ? 'Outside the Cloudburst Hub' : 'Inside the Cloudburst Hub'}`,
+        : `${properties.space_type_label || 'Screened site'} · ${outside ? 'Outside the Cloudburst Hub' : 'Inside the Cloudburst Hub'}`,
       floodImpact,
       rows: [
         row('Address', inventory?.address || properties.address),

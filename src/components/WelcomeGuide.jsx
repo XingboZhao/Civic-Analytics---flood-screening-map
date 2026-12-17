@@ -9,7 +9,7 @@ const STEPS = [
   {
     n: '2',
     title: 'Brownsville Pilot',
-    text: 'Zoom into the 7 public candidate sites and toggle flood/green-infrastructure layers.',
+    text: 'Zoom into the 7 screened sites and toggle flood/green-infrastructure layers.',
   },
   {
     n: '3',
