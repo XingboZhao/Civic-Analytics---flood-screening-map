@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import DetailCard from './components/DetailCard.jsx';
 import LayerControl from './components/LayerControl.jsx';
 import Legend from './components/Legend.jsx';
+import MapLegend from './components/MapLegend.jsx';
 import StoryDrawer from './components/StoryDrawer.jsx';
 import { DEFAULT_VISIBILITY, STAGES, TRACT_MODE_DEFAULT } from './lib/constants.js';
 import { loadAllLayers, summarizeData } from './lib/data.js';
@@ -9,6 +10,7 @@ import { TRACT_MODES } from './lib/tracts.js';
 import MapView from './map/MapView.jsx';
 
 export default function App() {
+  const [panel, setPanel] = useState('map');
   const [stage, setStage] = useState(STAGES.city);
   const [drawerCollapsed, setDrawerCollapsed] = useState(false);
   const [visibility, setVisibility] = useState(DEFAULT_VISIBILITY);
@@ -38,7 +40,12 @@ export default function App() {
 
   const explorePilot = () => {
     if (selection && selection.kind !== 'candidate') setSelection(null);
+    setPanel('map');
     setStage(STAGES.pilot);
+  };
+  const viewCandidatesOnMap = () => {
+    setDrawerCollapsed(false);
+    explorePilot();
   };
   const backToCity = () => {
     setSelection(null);
@@ -47,6 +54,13 @@ export default function App() {
 
   const toggleLayer = (layerId) => {
     setVisibility((current) => ({ ...current, [layerId]: !current[layerId] }));
+  };
+
+  const toggleParksColp = () => {
+    setVisibility((current) => {
+      const next = !(current.parks || current.colpAll || current.colpFinal);
+      return { ...current, parks: next, colpAll: next, colpFinal: next };
+    });
   };
 
   const handleTractModeChange = (mode) => {
@@ -66,11 +80,22 @@ export default function App() {
         onStageChange={setStage}
       />
 
+      <MapLegend
+        stage={stage}
+        visibility={visibility}
+        summary={summary}
+        onToggle={toggleLayer}
+        onToggleParksColp={toggleParksColp}
+      />
+
       <div className="stage-chip" aria-live="polite">
         {stage === STAGES.city ? 'Stage 1 · Citywide screening' : 'Stage 2 · Brownsville pilot'}
       </div>
 
       <StoryDrawer
+        panel={panel}
+        onPanelChange={setPanel}
+        onViewCandidates={viewCandidatesOnMap}
         stage={stage}
         collapsed={drawerCollapsed}
         onToggleCollapsed={() => setDrawerCollapsed((value) => !value)}

@@ -40,7 +40,15 @@ npm run dev:restart  # stop then start
 npm run dev          # foreground Vite (Ctrl+C stops it)
 ```
 
-Production build: `npm run build`.
+Production build: `npm run build`. The build writes a static site to `dist/`, with `index.html` at the site root and GeoJSON loaded from relative `./data/...` paths so it works on GitHub Pages or any static server.
+
+## GitHub Pages
+
+`index.html` stays in the repository root. GitHub Pages serves the **built** site, not the Vite source, because the map is a React app. Pushing to `main` runs `.github/workflows/pages.yml`, which builds the site and publishes `dist/`.
+
+After the first push, open the repository **Settings → Pages** and set **Source** to **GitHub Actions** if it is not already. The map will be at:
+
+https://xingbozhao.github.io/Civic-Analytics---flood-screening-map/
 
 ## Data
 

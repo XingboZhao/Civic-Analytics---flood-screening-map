@@ -1,3 +1,4 @@
+import { findInventorySite } from '../data/projectTabsContent.js';
 import {
   cleanText,
   formatAcres,
@@ -212,24 +213,44 @@ export function buildSelection(layerId, feature) {
   }
 
   if (layerId.startsWith('hubs-')) {
-    const outside = properties.outside_hub === true;
+    const inventory = findInventorySite(properties);
+    const outside = inventory
+      ? inventory.cloudburstOverlap.startsWith('Outside')
+      : properties.outside_hub === true;
+    const floodOverlap = inventory
+      ? `${Number(inventory.floodOverlapPct).toLocaleString('en-US', { maximumFractionDigits: 1 })}%`
+      : properties.flood_pct != null
+        ? `${Number(properties.flood_pct).toFixed(1)}%`
+        : null;
     return {
       kind: 'smart-hub',
-      title: cleanText(properties.site_name || properties.name, 'Smart Hub candidate'),
-      badge: `${properties.space_type_label || 'Hub candidate'} · ${outside ? 'outside hub' : 'inside hub'}`,
+      title: cleanText(
+        inventory?.siteName || properties.site_name || properties.name,
+        'Smart Hub candidate',
+      ),
+      badge: inventory
+        ? `${inventory.siteId} · ${inventory.spaceType} · ${outside ? 'outside hub' : 'inside hub'}`
+        : `${properties.space_type_label || 'Hub candidate'} · ${outside ? 'outside hub' : 'inside hub'}`,
       rows: [
-        row('Space type', properties.space_type_label),
-        row('Hub type', properties.hub_type),
-        row('Status', properties.hub_status),
-        row('Agency', properties.agency),
-        row('Use', properties.use_type),
-        row('Address', properties.address),
+        row('Site ID', inventory?.siteId),
+        row('Address', inventory?.address || properties.address),
+        row('Flood overlap', inventory?.floodSummary || floodOverlap),
+        row('Current use', inventory?.currentUse || properties.use_type),
+        row('Surface type', inventory?.surfaceType),
+        row('Available space', inventory?.availableSpace),
+        row('Managing organization', inventory?.stewardship || properties.agency),
+        row('Recommended intervention', inventory?.recommendedIntervention),
+        row('Benchmark reference', inventory?.benchmarkReference),
+        row('Hub relationship', inventory?.cloudburstOverlap || properties.hub_relation),
         row('BBL', properties.bbl || formatList(properties.bbl_list)),
-        row('COLP records rolled up', properties.colp_record_count),
-        row('Flood overlap', properties.flood_pct != null ? `${Number(properties.flood_pct).toFixed(1)}%` : null),
-        row('Hub relationship', properties.hub_relation),
       ],
-      note: properties.notes || properties.hub_reason || '',
+      note: inventory
+        ? 'Attributes from the Master Framework SITE INVENTORY. The intervention is the rank-1 option on THE LIST.'
+        : properties.notes || properties.hub_reason || '',
+      imageUrl: inventory?.imageUrl || null,
+      links: inventory?.sourceUrl
+        ? [{ label: 'View source', href: inventory.sourceUrl }]
+        : [],
       feature,
     };
   }

@@ -80,3 +80,96 @@ export function pointInGeometry(lon, lat, geometry) {
   }
   return false;
 }
+
+function ringArea(ring) {
+  let sum = 0;
+  for (let index = 0; index < ring.length - 1; index += 1) {
+    sum += ring[index][0] * ring[index + 1][1] - ring[index + 1][0] * ring[index][1];
+  }
+  return sum;
+}
+
+function orientRing(ring, clockwise) {
+  const isClockwise = ringArea(ring) < 0;
+  if (isClockwise === clockwise) return ring;
+  return [...ring].reverse();
+}
+
+function exteriorRings(geometry) {
+  if (!geometry) return [];
+  if (geometry.type === 'Polygon') return geometry.coordinates[0] ? [geometry.coordinates[0]] : [];
+  if (geometry.type === 'MultiPolygon') {
+    return geometry.coordinates.map((polygon) => polygon[0]).filter(Boolean);
+  }
+  return [];
+}
+
+/** Dark veil with the pilot boundary cut out, so the neighborhood reads as the subject. */
+export function spotlightMask(boundary) {
+  const holes = featuresOf(boundary).flatMap((feature) => exteriorRings(feature.geometry));
+  if (!holes.length) return EMPTY_COLLECTION;
+  const shell = orientRing(
+    [
+      [-74.4, 40.42],
+      [-73.6, 40.42],
+      [-73.6, 40.98],
+      [-74.4, 40.98],
+      [-74.4, 40.42],
+    ],
+    false,
+  );
+  return {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        properties: { role: 'spotlight-mask' },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [shell, ...holes.map((ring) => orientRing(ring, true))],
+        },
+      },
+    ],
+  };
+}
+
+function featurePoint(feature) {
+  const geometry = feature?.geometry;
+  if (geometry?.type === 'Point' && Array.isArray(geometry.coordinates)) return geometry.coordinates;
+  return geometryCentroid(geometry);
+}
+
+/** Copy point features with an in_brownsville flag. Does not mutate the source collection. */
+export function tagPointsInsideBoundary(collection, boundary) {
+  const geometry = featuresOf(boundary)[0]?.geometry;
+  if (!geometry) return collection || EMPTY_COLLECTION;
+  return {
+    type: 'FeatureCollection',
+    features: featuresOf(collection).map((feature) => {
+      const point = featurePoint(feature);
+      const inside = point ? pointInGeometry(point[0], point[1], geometry) : false;
+      return {
+        ...feature,
+        properties: { ...(feature.properties || {}), in_brownsville: inside },
+      };
+    }),
+  };
+}
+
+/** One point per hub candidate so polygon sites and vacant lots share a marker. */
+export function hubMarkerCollection(hubs) {
+  return {
+    type: 'FeatureCollection',
+    features: featuresOf(hubs)
+      .map((feature) => {
+        const center = featurePoint(feature);
+        if (!center) return null;
+        return {
+          type: 'Feature',
+          properties: { ...(feature.properties || {}) },
+          geometry: { type: 'Point', coordinates: center },
+        };
+      })
+      .filter(Boolean),
+  };
+}

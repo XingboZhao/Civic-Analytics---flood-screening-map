@@ -7,11 +7,11 @@ const SWATCHES = {
   ntas: '#CBD5E1',
   candidates: '#E8B33C',
   flood: '#0B4F8C',
-  brownsvilleBoundary: '#5B21B6',
+  brownsvilleBoundary: '#4F46E5',
   parks: '#237A3B',
   colpAll: '#C45C26',
   colpFinal: '#7A1F1F',
-  gi: '#1B9AAA',
+  gi: '#3B82A6',
   hub: '#B58900',
   hubsGardens: '#2F6B3B',
   hubsOpenSpace: '#1D4E89',
@@ -89,7 +89,7 @@ export default function LayerControl({
         </div>
       ))}
       <p className="fine-print">
-        Hub candidate outlines use red when a site sits outside the Cloudburst Hub boundary.
+        Hub markers are amber inside the Cloudburst Hub and crimson outside it. Layer rows still group sites by space type.
         The 11 COLP records include 8 garden parcels that roll up into the 4 community gardens;
         the 3 separately analyzed COLP sites avoid that double count. Census tract demographics
         use U.S. Census Bureau 2020–2024 ACS 5-Year Estimates.

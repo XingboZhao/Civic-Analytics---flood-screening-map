@@ -1,3 +1,18 @@
+import { useState } from 'react';
+
+function DetailPhoto({ selection }) {
+  const [failed, setFailed] = useState(false);
+  if (!selection.imageUrl || failed) return null;
+  return (
+    <img
+      className="site-photo detail-photo"
+      src={selection.imageUrl}
+      alt={selection.title}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 export default function DetailCard({ selection, onClose, onExplorePilot }) {
   if (!selection) {
     return (
@@ -19,6 +34,8 @@ export default function DetailCard({ selection, onClose, onExplorePilot }) {
           ×
         </button>
       </div>
+
+      <DetailPhoto key={selection.imageUrl || selection.title} selection={selection} />
 
       {selection.rows?.length ? (
         <dl className="detail-rows">

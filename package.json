@@ -11,6 +11,7 @@
     "dev:restart": "node scripts/dev-server.mjs restart",
     "convert:shapefiles": "python3 scripts/convert_shapefiles.py",
     "fetch:acs": "python3 scripts/fetch_acs_demographics.py",
+    "fetch:images": "python3 scripts/fetch_site_images.py",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 5173 --strictPort"
   },

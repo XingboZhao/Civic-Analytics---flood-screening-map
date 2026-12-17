@@ -73,14 +73,11 @@ export default function Legend({
       ) : null}
       {visibility.colpAll ? <Item color={COLORS.colpAll} shape="circle" label="All flood-exposed COLP sites (11)" /> : null}
       {visibility.colpFinal ? <Item color={COLORS.colpFinal} shape="circle" label="Separately analyzed COLP sites (3)" /> : null}
-      {visibility.hubsGardens ? (
-        <Item color={COLORS.hubGarden} stroke={COLORS.hubOutsideStroke} label="Smart Hub — community garden" />
-      ) : null}
-      {visibility.hubsOpenSpace ? (
-        <Item color={COLORS.hubOpenSpace} stroke={COLORS.hubOutsideStroke} label="Smart Hub — open space" />
-      ) : null}
-      {visibility.hubsVacant ? (
-        <Item color={COLORS.hubVacant} shape="circle" stroke={COLORS.hubInsideStroke} label="Smart Hub — vacant lot (inside hub)" />
+      {visibility.hubsGardens || visibility.hubsOpenSpace || visibility.hubsVacant ? (
+        <>
+          <Item color={COLORS.hubInside} shape="circle" stroke="#FFFFFF" label="Hub site inside the Cloudburst Hub" />
+          <Item color={COLORS.hubOutside} shape="circle" stroke="#FFFFFF" label="Hub site outside the Cloudburst Hub" />
+        </>
       ) : null}
       {visibility.gi ? <Item color={COLORS.gi} shape="circle" label="DEP Green Infrastructure" /> : null}
       {visibility.tracts ? (
@@ -100,7 +97,10 @@ export default function Legend({
           </>
         )
       ) : null}
-      <p className="fine-print">Red outline or stroke marks a Smart Hub candidate outside the Cloudburst Hub boundary.</p>
+      <p className="fine-print">
+        Hub markers use amber inside the Cloudburst Hub and crimson outside it. Green infrastructure
+        outside Brownsville is drawn lighter so the seven sites stay in front.
+      </p>
     </section>
   );
 }

@@ -1,54 +1,62 @@
-import { EMPTY_COLLECTION, countFeatures, featuresOf } from './geo.js';
+import {
+  EMPTY_COLLECTION,
+  countFeatures,
+  featuresOf,
+  hubMarkerCollection,
+  spotlightMask,
+  tagPointsInsideBoundary,
+} from './geo.js';
 import { formatNumber } from './format.js';
+import { publicUrl } from './publicUrl.js';
 import { summarizeTractAcs } from './tracts.js';
 
 export const DATA_SOURCES = [
-  { id: 'ntas', label: 'NYC Neighborhood Tabulation Areas', path: '/data/ntas.geojson' },
+  { id: 'ntas', label: 'NYC Neighborhood Tabulation Areas', path: publicUrl('data/ntas.geojson') },
   {
     id: 'candidates',
     label: 'Shortlisted candidate neighborhoods',
-    path: '/data/custom/candidate_neighborhoods.geojson',
+    path: publicUrl('data/custom/candidate_neighborhoods.geojson'),
   },
   {
     id: 'flood',
     label: 'Modelled stormwater flood areas',
-    path: '/data/brownsville_flood_zones.geojson',
+    path: publicUrl('data/brownsville_flood_zones.geojson'),
   },
-  { id: 'parks', label: 'NYC Parks Properties', path: '/data/brownsville_parks.geojson' },
+  { id: 'parks', label: 'NYC Parks Properties', path: publicUrl('data/brownsville_parks.geojson') },
   {
     id: 'colpAll',
     label: 'All flood-exposed COLP sites (11)',
-    path: '/data/custom/colp_all_flood_exposed.geojson',
+    path: publicUrl('data/custom/colp_all_flood_exposed.geojson'),
   },
   {
     id: 'colpFinal',
     label: 'Separately analyzed COLP sites (3)',
-    path: '/data/custom/colp_final_separate.geojson',
+    path: publicUrl('data/custom/colp_final_separate.geojson'),
   },
   {
     id: 'gi',
     label: 'DEP Green Infrastructure',
-    path: '/data/brownsville_green_infrastructure.geojson',
+    path: publicUrl('data/brownsville_green_infrastructure.geojson'),
   },
   {
     id: 'tracts',
     label: '2020 Census tracts',
-    path: '/data/brownsville_census_tracts.geojson',
+    path: publicUrl('data/brownsville_census_tracts.geojson'),
   },
   {
     id: 'brownsvilleBoundary',
     label: 'Brownsville pilot boundary',
-    path: '/data/custom/brownsville_boundary.geojson',
+    path: publicUrl('data/custom/brownsville_boundary.geojson'),
   },
   {
     id: 'hub',
     label: 'Brownsville South Cloudburst Hub',
-    path: '/data/custom/cloudburst_hub_boundary.geojson',
+    path: publicUrl('data/custom/cloudburst_hub_boundary.geojson'),
   },
   {
     id: 'hubs',
     label: 'Smart Hub candidate sites',
-    path: '/data/custom/smart_hub_candidates.geojson',
+    path: publicUrl('data/custom/smart_hub_candidates.geojson'),
   },
 ];
 
@@ -79,6 +87,9 @@ export async function loadAllLayers() {
   const data = Object.fromEntries(
     Object.entries(layers).map(([id, value]) => [id, value.collection]),
   );
+  data.gi = tagPointsInsideBoundary(data.gi, data.brownsvilleBoundary);
+  data.hubMarkers = hubMarkerCollection(data.hubs);
+  data.cityMask = spotlightMask(data.brownsvilleBoundary);
   const errors = Object.entries(layers)
     .filter(([, value]) => value.error)
     .map(([id, value]) => ({ id, message: value.error }));

@@ -23,3 +23,10 @@ dist/
 .vscode/
 *.swp
 *~
+Thumbs.db
+
+# R session files and Excel lock files
+.Rhistory
+.RData
+.Rproj.user/
+~$*

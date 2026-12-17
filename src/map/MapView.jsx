@@ -8,7 +8,7 @@ import {
   NYC_ZOOM,
   STAGES,
 } from '../lib/constants.js';
-import { EMPTY_COLLECTION } from '../lib/geo.js';
+import { EMPTY_COLLECTION, collectionBounds } from '../lib/geo.js';
 import { escapeHtml } from '../lib/format.js';
 import { buildSelection } from '../lib/selection.js';
 import { COLORS } from '../lib/constants.js';
@@ -19,16 +19,30 @@ const LAYER_VISIBILITY = [
   { key: 'ntas', layers: ['ntas-fill', 'ntas-line'] },
   { key: 'candidates', layers: ['candidates-fill', 'candidates-line'] },
   { key: 'flood', layers: ['flood-fill-nuisance', 'flood-fill-deep', 'flood-line'] },
-  { key: 'brownsvilleBoundary', layers: ['brownsville-boundary-fill', 'brownsville-boundary-line'] },
+  {
+    key: 'brownsvilleBoundary',
+    layers: [
+      'city-mask-fill',
+      'brownsville-boundary-fill',
+      'brownsville-boundary-casing',
+      'brownsville-boundary-line',
+    ],
+  },
   { key: 'parks', layers: ['parks-fill', 'parks-line'] },
   { key: 'colpAll', layers: ['colp-all-circle'] },
   { key: 'colpFinal', layers: ['colp-final-circle'] },
   { key: 'gi', layers: ['gi-circle'] },
   { key: 'tracts', layers: ['tracts-fill', 'tracts-line'] },
   { key: 'hub', layers: ['hub-boundary-fill', 'hub-boundary-line'] },
-  { key: 'hubsGardens', layers: ['hubs-garden-fill', 'hubs-garden-line', 'hubs-garden-circle'] },
-  { key: 'hubsOpenSpace', layers: ['hubs-open-fill', 'hubs-open-line', 'hubs-open-circle'] },
-  { key: 'hubsVacant', layers: ['hubs-vacant-circle'] },
+  {
+    key: 'hubsGardens',
+    layers: ['hubs-garden-fill', 'hubs-garden-line', 'hubs-garden-shadow', 'hubs-garden-marker'],
+  },
+  {
+    key: 'hubsOpenSpace',
+    layers: ['hubs-open-fill', 'hubs-open-line', 'hubs-open-shadow', 'hubs-open-marker'],
+  },
+  { key: 'hubsVacant', layers: ['hubs-vacant-shadow', 'hubs-vacant-marker'] },
 ];
 
 const STAGE_LAYERS = {
@@ -47,6 +61,34 @@ const STAGE_LAYERS = {
     'hubsVacant',
   ]),
 };
+
+const CITY_FRAME = [-74.26, 40.49, -73.7, 40.92];
+
+function cityPadding() {
+  if (window.innerWidth <= 760) {
+    return { top: 64, bottom: 220, left: 16, right: 16 };
+  }
+  return { top: 40, bottom: 40, left: 420, right: 40 };
+}
+
+function fitCityView(map, candidates, animate) {
+  const bounds = collectionBounds(candidates);
+  const west = Math.min(bounds?.[0] ?? CITY_FRAME[0], CITY_FRAME[0]);
+  const south = Math.min(bounds?.[1] ?? CITY_FRAME[1], CITY_FRAME[1]);
+  const east = Math.max(bounds?.[2] ?? CITY_FRAME[2], CITY_FRAME[2]);
+  const north = Math.max(bounds?.[3] ?? CITY_FRAME[3], CITY_FRAME[3]);
+  map.fitBounds(
+    [
+      [west, south],
+      [east, north],
+    ],
+    {
+      padding: cityPadding(),
+      duration: animate ? 1400 : 0,
+      essential: true,
+    },
+  );
+}
 
 function setLayerVisibility(map, layerId, show) {
   if (!map.getLayer(layerId)) return;
@@ -140,7 +182,7 @@ export default function MapView({
     window.__smartStormwaterMap = map;
 
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), 'top-right');
-    map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'imperial' }), 'bottom-right');
+    map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'imperial' }), 'top-right');
 
     map.on('load', () => {
       const overlay = buildMapStyle();
@@ -157,6 +199,9 @@ export default function MapView({
       });
       applyVisibility(map, stageRef.current, visibilityRef.current, tractModeRef.current);
       applyTractChoropleth(map, dataRef.current?.tracts, tractModeRef.current);
+      if (stageRef.current === STAGES.city) {
+        fitCityView(map, dataRef.current?.candidates, false);
+      }
     });
 
     map.on('click', (event) => {
@@ -234,6 +279,14 @@ export default function MapView({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
+    if (stageRef.current === STAGES.city && collectionBounds(data?.candidates)) {
+      fitCityView(map, data.candidates, false);
+    }
+  }, [data?.candidates]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
     Object.entries(data || {}).forEach(([sourceId, collection]) => {
       const source = map.getSource(sourceId);
       if (source) source.setData(collection || EMPTY_COLLECTION);
@@ -264,13 +317,7 @@ export default function MapView({
         curve: 1.35,
       });
     } else {
-      map.flyTo({
-        center: NYC_CENTER,
-        zoom: NYC_ZOOM,
-        duration: 2200,
-        essential: true,
-        curve: 1.35,
-      });
+      fitCityView(map, dataRef.current?.candidates, true);
     }
   }, [stage]);
 

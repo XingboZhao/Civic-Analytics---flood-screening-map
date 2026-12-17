@@ -1,5 +1,8 @@
+import { useEffect, useRef } from 'react';
+import { PANEL_TABS } from '../data/projectTabsContent.js';
 import { COLORS } from '../lib/constants.js';
 import { formatCurrency, formatNumber, formatResidents } from '../lib/format.js';
+import ProjectPanels from './ProjectPanels.jsx';
 
 function Stat({ label, value, detail }) {
   return (
@@ -12,6 +15,9 @@ function Stat({ label, value, detail }) {
 }
 
 export default function StoryDrawer({
+  panel,
+  onPanelChange,
+  onViewCandidates,
   stage,
   collapsed,
   onToggleCollapsed,
@@ -24,13 +30,19 @@ export default function StoryDrawer({
   children,
 }) {
   const isPilot = stage === 'pilot';
+  const isMap = panel === 'map';
+  const bodyRef = useRef(null);
+
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+  }, [panel, stage]);
 
   return (
     <aside className={`drawer ${collapsed ? 'drawer-collapsed' : ''}`} aria-label="Project story and controls">
       <div className="drawer-header">
         <div>
           <p className="eyebrow">NYC urban stormwater flooding</p>
-          <h1>Smart Stormwater Hub</h1>
+          <h1>Brownsville Stormwater Screening and Recommendations</h1>
           <p className="subtitle">Two-stage screening and Brownsville pilot map</p>
         </div>
         <button className="icon-button" type="button" onClick={onToggleCollapsed} aria-label={collapsed ? 'Expand panel' : 'Collapse panel'}>
@@ -39,10 +51,29 @@ export default function StoryDrawer({
       </div>
 
       {!collapsed ? (
-        <div className="drawer-body">
+        <div className="drawer-body" ref={bodyRef}>
+          <div className="panel-tabs" role="tablist" aria-label="Project sections">
+            {PANEL_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                id={`panel-tab-${tab.id}`}
+                aria-selected={panel === tab.id}
+                aria-controls={`panel-panel-${tab.id}`}
+                className={panel === tab.id ? 'active' : ''}
+                onClick={() => onPanelChange(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {isMap ? (
+          <div id="panel-panel-map" role="tabpanel" aria-labelledby="panel-tab-map">
           <div className="stage-tabs" role="tablist" aria-label="Map stage">
             <button type="button" className={!isPilot ? 'active' : ''} onClick={onBackToCity}>
-              1 · Citywide screening
+              1 · Citywide
             </button>
             <button type="button" className={isPilot ? 'active' : ''} onClick={onExplorePilot}>
               2 · Brownsville pilot
@@ -127,38 +158,28 @@ export default function StoryDrawer({
                   <Stat
                     label="Flood-exposed COLP"
                     value={formatNumber(summary.colpAllTotal)}
-                    detail={`${formatNumber(summary.colpGardenRecords)} garden parcels · ${formatNumber(summary.colpFinalTotal)} counted separately`}
+                    detail={`${formatNumber(summary.colpGardenRecords)} garden parcels · ${formatNumber(summary.colpFinalTotal)} separate`}
                   />
                   <Stat
                     label="Final hub sites"
                     value={formatNumber(summary.hubsTotal)}
-                    detail={`${formatNumber(summary.hubsByType?.community_garden)} gardens · ${formatNumber(summary.hubsByType?.open_space)} open space · ${formatNumber(summary.hubsByType?.vacant_lot)} vacant lots`}
-                  />
-                  <Stat
-                    label="Inside Cloudburst Hub"
-                    value={formatNumber(summary.hubsInside)}
-                    detail={`${formatNumber(summary.hubsOutside)} hub candidates outside the boundary`}
+                    detail={`${formatNumber(summary.hubsInside)} inside hub · ${formatNumber(summary.hubsOutside)} outside`}
                   />
                   <Stat
                     label="Green infrastructure"
                     value={formatNumber(summary.giTotal)}
-                    detail="DEP assets in pilot envelope"
+                    detail="DEP assets in the pilot envelope"
+                  />
+                  <Stat
+                    label="Median household income"
+                    value={summary.acs?.hasAcs ? formatCurrency(summary.acs.meanMedianIncome) : '—'}
+                    detail={
+                      summary.acs?.hasAcs
+                        ? `${formatResidents(summary.acs.totalPopulation)} · mean of tract medians`
+                        : 'ACS 2020–2024'
+                    }
                   />
                 </div>
-                {summary.acs?.hasAcs ? (
-                  <div className="stat-grid acs-stat-grid">
-                    <Stat
-                      label="Pilot tract population"
-                      value={formatNumber(summary.acs.totalPopulation)}
-                      detail={`Sum across ${formatNumber(summary.acs.tractTotal)} tracts · avg ${formatNumber(summary.acs.meanTractPopulation)} / tract`}
-                    />
-                    <Stat
-                      label="Median household income"
-                      value={formatCurrency(summary.acs.meanMedianIncome)}
-                      detail={`Mean of tract medians · median of medians ${formatCurrency(summary.acs.medianOfMedians)}`}
-                    />
-                  </div>
-                ) : null}
                 <p className="fine-print">
                   Accounting: 11 COLP flood-exposed parcel records include 8 that overlap the 4
                   community gardens. Those garden parcels are not counted again. The remaining 3 COLP
@@ -190,14 +211,9 @@ export default function StoryDrawer({
                     flooding; lighter blue marks nuisance flooding.
                   </li>
                   <li>
-                    <strong style={{ color: COLORS.hubGarden }}>Green</strong>,{' '}
-                    <strong style={{ color: COLORS.hubOpenSpace }}>blue</strong>, and{' '}
-                    <strong style={{ color: COLORS.hubVacant }}>amber</strong> mark Smart Hub
-                    candidates by space type (community garden, open space, vacant lot).
-                  </li>
-                  <li>
-                    <strong style={{ color: COLORS.hubOutsideStroke }}>Red outlines</strong> mark Smart
-                    Hub candidates outside the Cloudburst Hub boundary.
+                    <strong style={{ color: COLORS.hubInside }}>Amber</strong> markers sit inside the
+                    Cloudburst Hub. <strong style={{ color: COLORS.hubOutside }}>Crimson</strong>{' '}
+                    markers sit outside it.
                   </li>
                   <li>
                     The gold outline is the official traced Brownsville South Cloudburst Hub boundary.
@@ -231,6 +247,12 @@ export default function StoryDrawer({
               <li>U.S. Census Bureau, 2020–2024 ACS 5-Year Estimates (population &amp; income)</li>
             </ul>
           </section>
+          </div>
+          ) : (
+            <div id={`panel-panel-${panel}`} role="tabpanel" aria-labelledby={`panel-tab-${panel}`}>
+              <ProjectPanels panel={panel} onViewCandidates={onViewCandidates} />
+            </div>
+          )}
         </div>
       ) : null}
     </aside>

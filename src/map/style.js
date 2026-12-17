@@ -13,15 +13,17 @@ export const SOURCE_IDS = {
   brownsvilleBoundary: 'brownsvilleBoundary',
   hub: 'hub',
   hubs: 'hubs',
+  hubMarkers: 'hubMarkers',
+  cityMask: 'cityMask',
   selection: 'selection',
 };
 
 export const INTERACTIVE_LAYERS = [
-  'hubs-garden-circle',
+  'hubs-garden-marker',
+  'hubs-open-marker',
+  'hubs-vacant-marker',
   'hubs-garden-fill',
-  'hubs-open-circle',
   'hubs-open-fill',
-  'hubs-vacant-circle',
   'colp-final-circle',
   'colp-all-circle',
   'gi-circle',
@@ -41,12 +43,45 @@ function geojsonSource() {
   return { type: 'geojson', data: EMPTY_COLLECTION };
 }
 
-const hubStrokeColor = [
+const hubMarkerColor = [
   'case',
   ['==', ['get', 'outside_hub'], true],
-  COLORS.hubOutsideStroke,
-  COLORS.hubInsideStroke,
+  COLORS.hubOutside,
+  COLORS.hubInside,
 ];
+
+function hubMarkerLayers(id, spaceType) {
+  const filter = ['==', ['get', 'space_type'], spaceType];
+  return [
+    {
+      id: `${id}-shadow`,
+      type: 'circle',
+      source: SOURCE_IDS.hubMarkers,
+      filter,
+      layout: { visibility: 'none' },
+      paint: {
+        'circle-radius': 14,
+        'circle-color': '#1C2833',
+        'circle-opacity': 0.22,
+        'circle-blur': 0.65,
+      },
+    },
+    {
+      id: `${id}-marker`,
+      type: 'circle',
+      source: SOURCE_IDS.hubMarkers,
+      filter,
+      layout: { visibility: 'none' },
+      paint: {
+        'circle-radius': 9,
+        'circle-color': hubMarkerColor,
+        'circle-opacity': 1,
+        'circle-stroke-color': '#FFFFFF',
+        'circle-stroke-width': 2,
+      },
+    },
+  ];
+}
 
 export function buildMapStyle() {
   return {
@@ -62,16 +97,28 @@ export function buildMapStyle() {
       [SOURCE_IDS.brownsvilleBoundary]: geojsonSource(),
       [SOURCE_IDS.hub]: geojsonSource(),
       [SOURCE_IDS.hubs]: geojsonSource(),
+      [SOURCE_IDS.hubMarkers]: geojsonSource(),
+      [SOURCE_IDS.cityMask]: geojsonSource(),
       [SOURCE_IDS.selection]: geojsonSource(),
     },
     layers: [
+      {
+        id: 'city-mask-fill',
+        type: 'fill',
+        source: SOURCE_IDS.cityMask,
+        layout: { visibility: 'none' },
+        paint: {
+          'fill-color': '#17202B',
+          'fill-opacity': 0.06,
+        },
+      },
       {
         id: 'ntas-fill',
         type: 'fill',
         source: SOURCE_IDS.ntas,
         paint: {
           'fill-color': COLORS.ntaFill,
-          'fill-opacity': 0.55,
+          'fill-opacity': 0.28,
         },
       },
       {
@@ -79,9 +126,9 @@ export function buildMapStyle() {
         type: 'line',
         source: SOURCE_IDS.ntas,
         paint: {
-          'line-color': COLORS.ntaLine,
-          'line-width': 0.7,
-          'line-opacity': 0.8,
+          'line-color': '#8B9AAB',
+          'line-width': 0.55,
+          'line-opacity': 0.38,
         },
       },
       {
@@ -166,13 +213,24 @@ export function buildMapStyle() {
         },
       },
       {
+        id: 'brownsville-boundary-casing',
+        type: 'line',
+        source: SOURCE_IDS.brownsvilleBoundary,
+        layout: { visibility: 'none' },
+        paint: {
+          'line-color': '#FFFFFF',
+          'line-width': 4.5,
+          'line-opacity': 0.85,
+        },
+      },
+      {
         id: 'brownsville-boundary-line',
         type: 'line',
         source: SOURCE_IDS.brownsvilleBoundary,
         layout: { visibility: 'none' },
         paint: {
           'line-color': COLORS.brownsvilleBoundary,
-          'line-width': 2.4,
+          'line-width': 2.5,
         },
       },
       {
@@ -234,7 +292,7 @@ export function buildMapStyle() {
         layout: { visibility: 'none' },
         paint: {
           'fill-color': COLORS.hubFill,
-          'fill-opacity': 0.16,
+          'fill-opacity': 0.18,
         },
       },
       {
@@ -244,7 +302,7 @@ export function buildMapStyle() {
         layout: { visibility: 'none' },
         paint: {
           'line-color': COLORS.hubLine,
-          'line-width': 2.8,
+          'line-width': 2,
         },
       },
       {
@@ -279,11 +337,12 @@ export function buildMapStyle() {
         source: SOURCE_IDS.gi,
         layout: { visibility: 'none' },
         paint: {
-          'circle-radius': 2.4,
+          'circle-radius': ['case', ['==', ['get', 'in_brownsville'], true], 2.5, 2.1],
           'circle-color': COLORS.gi,
+          'circle-opacity': ['case', ['==', ['get', 'in_brownsville'], true], 0.55, 0.15],
           'circle-stroke-color': '#FFFFFF',
-          'circle-stroke-width': 0.7,
-          'circle-opacity': 0.75,
+          'circle-stroke-width': ['case', ['==', ['get', 'in_brownsville'], true], 0.5, 0],
+          'circle-stroke-opacity': ['case', ['==', ['get', 'in_brownsville'], true], 1, 0],
         },
       },
       {
@@ -293,8 +352,8 @@ export function buildMapStyle() {
         filter: ['==', ['get', 'space_type'], SPACE_TYPES.community_garden],
         layout: { visibility: 'none' },
         paint: {
-          'fill-color': COLORS.hubGarden,
-          'fill-opacity': 0.55,
+          'fill-color': hubMarkerColor,
+          'fill-opacity': 0.18,
         },
       },
       {
@@ -304,25 +363,8 @@ export function buildMapStyle() {
         filter: ['==', ['get', 'space_type'], SPACE_TYPES.community_garden],
         layout: { visibility: 'none' },
         paint: {
-          'line-color': hubStrokeColor,
-          'line-width': 2.4,
-        },
-      },
-      {
-        id: 'hubs-garden-circle',
-        type: 'circle',
-        source: SOURCE_IDS.hubs,
-        filter: [
-          'all',
-          ['==', ['get', 'space_type'], SPACE_TYPES.community_garden],
-          ['==', ['geometry-type'], 'Point'],
-        ],
-        layout: { visibility: 'none' },
-        paint: {
-          'circle-radius': 8,
-          'circle-color': COLORS.hubGarden,
-          'circle-stroke-color': hubStrokeColor,
-          'circle-stroke-width': 2,
+          'line-color': hubMarkerColor,
+          'line-width': 1.25,
         },
       },
       {
@@ -332,8 +374,8 @@ export function buildMapStyle() {
         filter: ['==', ['get', 'space_type'], SPACE_TYPES.open_space],
         layout: { visibility: 'none' },
         paint: {
-          'fill-color': COLORS.hubOpenSpace,
-          'fill-opacity': 0.5,
+          'fill-color': hubMarkerColor,
+          'fill-opacity': 0.18,
         },
       },
       {
@@ -343,40 +385,13 @@ export function buildMapStyle() {
         filter: ['==', ['get', 'space_type'], SPACE_TYPES.open_space],
         layout: { visibility: 'none' },
         paint: {
-          'line-color': hubStrokeColor,
-          'line-width': 2.6,
+          'line-color': hubMarkerColor,
+          'line-width': 1.25,
         },
       },
-      {
-        id: 'hubs-open-circle',
-        type: 'circle',
-        source: SOURCE_IDS.hubs,
-        filter: [
-          'all',
-          ['==', ['get', 'space_type'], SPACE_TYPES.open_space],
-          ['==', ['geometry-type'], 'Point'],
-        ],
-        layout: { visibility: 'none' },
-        paint: {
-          'circle-radius': 8,
-          'circle-color': COLORS.hubOpenSpace,
-          'circle-stroke-color': hubStrokeColor,
-          'circle-stroke-width': 2,
-        },
-      },
-      {
-        id: 'hubs-vacant-circle',
-        type: 'circle',
-        source: SOURCE_IDS.hubs,
-        filter: ['==', ['get', 'space_type'], SPACE_TYPES.vacant_lot],
-        layout: { visibility: 'none' },
-        paint: {
-          'circle-radius': 9,
-          'circle-color': COLORS.hubVacant,
-          'circle-stroke-color': hubStrokeColor,
-          'circle-stroke-width': 2.4,
-        },
-      },
+      ...hubMarkerLayers('hubs-garden', SPACE_TYPES.community_garden),
+      ...hubMarkerLayers('hubs-open', SPACE_TYPES.open_space),
+      ...hubMarkerLayers('hubs-vacant', SPACE_TYPES.vacant_lot),
       {
         id: 'selection-fill',
         type: 'fill',
