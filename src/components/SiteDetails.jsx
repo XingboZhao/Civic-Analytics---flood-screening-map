@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { formatNumber } from '../lib/format.js';
 import { publicUrl } from '../lib/publicUrl.js';
 
@@ -81,6 +81,11 @@ export default function SiteDetails({ siteId, onSiteChange }) {
   const [payload, setPayload] = useState(null);
   const [error, setError] = useState('');
 
+  useLayoutEffect(() => {
+    const scroller = document.querySelector('.drawer-body');
+    if (scroller) scroller.scrollTop = 0;
+  }, [siteId]);
+
   useEffect(() => {
     let active = true;
     fetch(publicUrl('data/site_recommendations.json'))
@@ -108,6 +113,7 @@ export default function SiteDetails({ siteId, onSiteChange }) {
 
   return (
     <section className="story-section site-details" aria-label="Site details and recommendations">
+      <h2 className="site-panel-title">Site details & recommendations</h2>
       <div className="site-picker">
         <label htmlFor="site-recommendation-select">Site</label>
         <select

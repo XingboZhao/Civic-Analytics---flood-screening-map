@@ -55,13 +55,19 @@ export const aboutContent = {
     ],
     teamNote:
       'Prototype built for the GIS and civic stormwater team. Replace this note with names, roles, and affiliations.',
+    methods: [
+      'Eleven flood-exposed city-owned (COLP) parcel records include 8 that sit on the 4 community gardens. Those garden parcels are not counted again. The other 3 records — 1 open space and 2 vacant lots — stay separate. Together with the 4 gardens, they are the 7 candidate sites.',
+      'Official Brownsville, Cloudburst Hub, COLP, and candidate-site layers come from GIS_layers/ via scripts/convert_shapefiles.py (WGS84 GeoJSON in public/data/custom/). Supporting open-data layers come from scripts/fetch_data.py.',
+      'Demographics use U.S. Census Bureau 2020–2024 ACS 5-Year Estimates. The Brownsville income figure is the mean of tract median household incomes, not a single household.',
+      'Flood areas are the NYC Stormwater Flood Maps, moderate flood with current sea levels. Site overlap is the share of each public site that intersects that modelled flood layer.',
+    ],
   },
 };
 
 export const referenceContent = {
   title: 'Reference sites',
   lead:
-    'The Master Framework inventory evaluates seven Brownsville candidate sites: four community gardens (G1–G4), one open-space pilot parcel at Carter G. Woodson Children’s Park (P1), and two city-owned vacant lots (R1–R2). Each card uses the SITE INVENTORY record. The recommended intervention is the rank-1 option from THE LIST, paired with its BENCHMARK case.',
+    'Seven Brownsville public sites. Each card shows flood exposure and a green infrastructure idea borrowed from a project that has already been built.',
   columns: [
     { key: 'siteId', label: 'Site ID' },
     { key: 'address', label: 'Address' },

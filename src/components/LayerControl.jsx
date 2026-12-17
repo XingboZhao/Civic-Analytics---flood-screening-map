@@ -36,6 +36,7 @@ export default function LayerControl({
   stage,
   visibility,
   onToggle,
+  onSetAll,
   data,
   tractMode,
   onTractModeChange,
@@ -46,7 +47,18 @@ export default function LayerControl({
     <section className="panel-section" aria-label="Layer controls">
       <div className="panel-heading">
         <h2>Layers</h2>
-        <span>{stage === 'city' ? 'Screening view' : 'Pilot view'}</span>
+        {stage === 'pilot' ? (
+          <div className="layer-bulk">
+            <button type="button" onClick={() => onSetAll(true)}>
+              Select all
+            </button>
+            <button type="button" onClick={() => onSetAll(false)}>
+              Remove all
+            </button>
+          </div>
+        ) : (
+          <span>Screening view</span>
+        )}
       </div>
       {groups.map((group) => (
         <div key={group.id} className="layer-group">
@@ -89,10 +101,7 @@ export default function LayerControl({
         </div>
       ))}
       <p className="fine-print">
-        Hub markers are amber inside the Cloudburst Hub and crimson outside it. Layer rows still group sites by space type.
-        The 11 COLP records include 8 garden parcels that roll up into the 4 community gardens;
-        the 3 separately analyzed COLP sites avoid that double count. Census tract demographics
-        use U.S. Census Bureau 2020–2024 ACS 5-Year Estimates.
+        Amber circles sit inside the Cloudburst Hub. Crimson circles sit outside it.
       </p>
     </section>
   );

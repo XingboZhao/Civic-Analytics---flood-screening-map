@@ -9,6 +9,7 @@ import {
   STAGES,
 } from '../lib/constants.js';
 import { EMPTY_COLLECTION, collectionBounds } from '../lib/geo.js';
+import { floodMeterHtml } from '../lib/floodCopy.js';
 import { escapeHtml } from '../lib/format.js';
 import { buildSelection } from '../lib/selection.js';
 import { COLORS } from '../lib/constants.js';
@@ -131,13 +132,13 @@ function applyTractChoropleth(map, collection, tractMode) {
 function popupHtml(selection) {
   const rows = (selection.rows || [])
     .filter((item) => item.value && item.value !== 'Not listed')
-    .slice(0, 6)
+    .slice(0, 5)
     .map(
       (item) =>
         `<div class="popup-row"><span>${escapeHtml(item.label)}</span><strong>${escapeHtml(item.value)}</strong></div>`,
     )
     .join('');
-  return `<div class="map-popup"><p>${escapeHtml(selection.badge)}</p><h3>${escapeHtml(selection.title)}</h3>${rows}</div>`;
+  return `<div class="map-popup"><p>${escapeHtml(selection.badge)}</p><h3>${escapeHtml(selection.title)}</h3>${floodMeterHtml(selection.floodImpact)}${rows}</div>`;
 }
 
 export default function MapView({
@@ -149,6 +150,8 @@ export default function MapView({
   onSelect,
   onStageChange,
   onRecommendSite,
+  viewReset = 0,
+  resetTarget = 'city',
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -161,6 +164,7 @@ export default function MapView({
   const onSelectRef = useRef(onSelect);
   const onStageChangeRef = useRef(onStageChange);
   const onRecommendSiteRef = useRef(onRecommendSite);
+  const resetTargetRef = useRef(resetTarget);
   const previousStageRef = useRef(stage);
 
   stageRef.current = stage;
@@ -170,6 +174,7 @@ export default function MapView({
   onSelectRef.current = onSelect;
   onStageChangeRef.current = onStageChange;
   onRecommendSiteRef.current = onRecommendSite;
+  resetTargetRef.current = resetTarget;
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return undefined;
@@ -240,7 +245,7 @@ export default function MapView({
       popupRef.current = new maplibregl.Popup({
         closeButton: true,
         closeOnClick: true,
-        maxWidth: '320px',
+        maxWidth: '340px',
         offset: 14,
       })
         .setLngLat(event.lngLat)
@@ -328,6 +333,21 @@ export default function MapView({
       fitCityView(map, dataRef.current?.candidates, true);
     }
   }, [stage]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current || !viewReset) return;
+    if (resetTargetRef.current === 'city') {
+      fitCityView(map, dataRef.current?.candidates, true);
+      return;
+    }
+    map.flyTo({
+      center: BROWNSVILLE_CENTER,
+      zoom: BROWNSVILLE_ZOOM,
+      duration: 1400,
+      essential: true,
+    });
+  }, [viewReset]);
 
   useEffect(() => {
     const map = mapRef.current;

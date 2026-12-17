@@ -4,10 +4,21 @@ import LayerControl from './components/LayerControl.jsx';
 import Legend from './components/Legend.jsx';
 import MapLegend from './components/MapLegend.jsx';
 import StoryDrawer from './components/StoryDrawer.jsx';
-import { DEFAULT_VISIBILITY, STAGES, TRACT_MODE_DEFAULT } from './lib/constants.js';
+import WelcomeGuide from './components/WelcomeGuide.jsx';
+import { DEFAULT_VISIBILITY, LAYER_GROUPS, STAGES, TRACT_MODE_DEFAULT } from './lib/constants.js';
 import { loadAllLayers, summarizeData } from './lib/data.js';
 import { TRACT_MODES } from './lib/tracts.js';
 import MapView from './map/MapView.jsx';
+
+const GUIDE_KEY = 'brownsville-stormwater-guide-dismissed';
+
+function guideWasDismissed() {
+  try {
+    return localStorage.getItem(GUIDE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export default function App() {
   const [panel, setPanel] = useState('map');
@@ -18,6 +29,8 @@ export default function App() {
   const [visibility, setVisibility] = useState(DEFAULT_VISIBILITY);
   const [tractMode, setTractMode] = useState(TRACT_MODE_DEFAULT || TRACT_MODES.income);
   const [selection, setSelection] = useState(null);
+  const [guideOpen, setGuideOpen] = useState(() => !guideWasDismissed());
+  const [viewReset, setViewReset] = useState(0);
   const [data, setData] = useState({});
   const [errors, setErrors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -66,9 +79,41 @@ export default function App() {
     setStage(nextStage);
     setSidebarTab(nextStage === STAGES.pilot ? 'pilot' : 'city');
   };
+  const dismissGuide = () => {
+    try {
+      localStorage.setItem(GUIDE_KEY, '1');
+    } catch {
+      /* Private browsing can block storage; the guide still closes. */
+    }
+    setGuideOpen(false);
+  };
+  const resetView = () => {
+    setSelection(null);
+    const wantsPilot = panel === 'reference' || sidebarTab === 'pilot' || sidebarTab === 'sites';
+    if (wantsPilot) {
+      if (panel === 'reference') setSidebarTab('pilot');
+      if (stage !== STAGES.pilot) setStage(STAGES.pilot);
+      else setViewReset((count) => count + 1);
+      return;
+    }
+    if (stage !== STAGES.city) setStage(STAGES.city);
+    else setViewReset((count) => count + 1);
+  };
 
   const toggleLayer = (layerId) => {
     setVisibility((current) => ({ ...current, [layerId]: !current[layerId] }));
+  };
+
+  const setStageLayers = (on) => {
+    const group = LAYER_GROUPS.find((item) => item.stage === stage);
+    if (!group) return;
+    setVisibility((current) => {
+      const next = { ...current };
+      group.layers.forEach((layer) => {
+        next[layer.id] = on;
+      });
+      return next;
+    });
   };
 
   const toggleParksColp = () => {
@@ -94,6 +139,10 @@ export default function App() {
         onSelect={setSelection}
         onStageChange={handleStageChange}
         onRecommendSite={openSiteDetails}
+        viewReset={viewReset}
+        resetTarget={
+          panel === 'reference' || sidebarTab === 'pilot' || sidebarTab === 'sites' ? 'pilot' : 'city'
+        }
       />
 
       <MapLegend
@@ -125,6 +174,8 @@ export default function App() {
         onOpenSites={() => openSiteDetails(recommendedSiteId || 'G1')}
         onExplorePilot={explorePilot}
         onBackToCity={backToCity}
+        onOpenGuide={() => setGuideOpen(true)}
+        onResetView={resetView}
         summary={summary}
         errors={errors}
         loading={loading}
@@ -134,6 +185,7 @@ export default function App() {
           stage={stage}
           visibility={visibility}
           onToggle={toggleLayer}
+          onSetAll={setStageLayers}
           data={data}
           tractMode={tractMode}
           onTractModeChange={handleTractModeChange}
@@ -147,6 +199,8 @@ export default function App() {
         />
         <DetailCard selection={selection} onClose={() => setSelection(null)} onExplorePilot={explorePilot} />
       </StoryDrawer>
+
+      <WelcomeGuide open={guideOpen} onClose={dismissGuide} />
 
       {selection && stage === STAGES.pilot ? (
         <button className="mobile-detail-peek" type="button" onClick={() => setDrawerCollapsed(false)}>

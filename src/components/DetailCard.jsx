@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import FloodMeter from './FloodMeter.jsx';
 
 function DetailPhoto({ selection }) {
   const [failed, setFailed] = useState(false);
@@ -36,6 +37,8 @@ export default function DetailCard({ selection, onClose, onExplorePilot }) {
       </div>
 
       <DetailPhoto key={selection.imageUrl || selection.title} selection={selection} />
+
+      <FloodMeter impact={selection.floodImpact} />
 
       {selection.rows?.length ? (
         <dl className="detail-rows">

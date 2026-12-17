@@ -1,11 +1,11 @@
 import { findInventorySite } from '../data/projectTabsContent.js';
+import { describeFlood, describeInventoryFlood } from './floodCopy.js';
 import {
   cleanText,
   formatAcres,
   formatBoolean,
   formatCurrency,
   formatResidents,
-  formatShare,
   titleCase,
 } from './format.js';
 
@@ -48,7 +48,7 @@ export function candidateSelection(feature) {
       row('Community district', properties.cdtaname),
       row('Screening status', isPilot ? 'Selected for Brownsville pilot' : 'Shortlisted'),
       row('Parks', properties.parks_count),
-      row('COLP', properties.colp_count),
+      row('City-owned lots', properties.colp_count),
     ],
     note:
       properties.exposure_source ||
@@ -108,20 +108,32 @@ export function buildSelection(layerId, feature) {
 
   if (layerId.startsWith('parks')) {
     const exposed = properties.flood_exposed === true;
+    const share = Number(properties.flood_share_planar);
+    const acres = Number(properties.acres);
+    const siteM2 = Number.isFinite(acres) ? acres * 4046.8564224 : null;
+    const percent = Number.isFinite(share) ? (share <= 1 ? share * 100 : share) : null;
+    const floodImpact =
+      percent == null
+        ? null
+        : describeFlood({
+            percent,
+            siteM2,
+            floodM2: siteM2 == null ? null : siteM2 * (percent / 100),
+          });
     return {
       kind: 'park',
       title: cleanText(properties.signname || properties.name311, 'NYC Parks property'),
-      badge: exposed ? 'Intersects modelled flood area' : 'NYC Parks property',
+      badge: exposed ? 'In a modelled flood area' : 'NYC Parks property',
+      floodImpact,
       rows: [
         row('Type', properties.typecategory),
         row('Area', formatAcres(properties.acres)),
         row('Property ID', properties.gispropnum),
         row('Address', properties.address),
-        row('Share in flood area', formatShare(properties.flood_share_planar)),
       ],
       note: exposed
-        ? 'The park polygon intersects the modelled stormwater flood layer in the pilot envelope.'
-        : 'The park polygon is in the pilot envelope and does not intersect the modelled flood layer.',
+        ? 'Part of this park sits in a modelled flood area.'
+        : 'This park is outside the modelled flood area.',
       feature,
     };
   }
@@ -129,8 +141,8 @@ export function buildSelection(layerId, feature) {
   if (layerId.startsWith('colp-all')) {
     return {
       kind: 'colp-all',
-      title: cleanText(properties.site_name || properties.PARCELNAME || properties.ADDRESS, 'Flood-exposed COLP site'),
-      badge: 'Flood-exposed COLP record',
+      title: cleanText(properties.site_name || properties.PARCELNAME || properties.ADDRESS, 'City-owned lot'),
+      badge: 'City-owned lot in a flood area',
       rows: [
         row('Agency', properties.AGENCY || properties.agency),
         row('Use', properties.USETYPE || properties.use_type),
@@ -142,8 +154,8 @@ export function buildSelection(layerId, feature) {
       ],
       note:
         properties.space_type === 'community_garden'
-          ? 'This COLP parcel record is one of 8 garden parcels that roll up into the 4 community-garden Smart Hub candidates.'
-          : 'One of 11 flood-exposed COLP records in Brownsville from the official team shapefile.',
+          ? 'This city-owned lot is part of a community garden already counted as a candidate site.'
+          : 'A city-owned lot in a modelled flood area.',
       feature,
     };
   }
@@ -151,8 +163,8 @@ export function buildSelection(layerId, feature) {
   if (layerId.startsWith('colp-final')) {
     return {
       kind: 'colp-final',
-      title: cleanText(properties.site_name || properties.PARCELNAME || properties.ADDRESS, 'Separately analyzed COLP site'),
-      badge: 'Separately analyzed COLP site',
+      title: cleanText(properties.site_name || properties.PARCELNAME || properties.ADDRESS, 'City-owned lot'),
+      badge: 'Public lot reviewed on its own',
       rows: [
         row('Agency', properties.AGENCY || properties.agency),
         row('Use', properties.USETYPE || properties.use_type),
@@ -161,8 +173,7 @@ export function buildSelection(layerId, feature) {
         row('BBL', properties.BBL || properties.bbl),
         row('Inside Cloudburst Hub', formatBoolean(properties.in_cloudburst_hub)),
       ],
-      note:
-        'Counted separately among the 3 non-garden COLP sites (1 open space + 2 vacant lots) to avoid double-counting the 4 community gardens.',
+      note: 'A public lot reviewed on its own, separate from the community gardens.',
       feature,
     };
   }
@@ -228,10 +239,10 @@ export function buildSelection(layerId, feature) {
     const outside = inventory
       ? inventory.cloudburstOverlap.startsWith('Outside')
       : properties.outside_hub === true;
-    const floodOverlap = inventory
-      ? `${Number(inventory.floodOverlapPct).toLocaleString('en-US', { maximumFractionDigits: 1 })}%`
+    const floodImpact = inventory
+      ? describeInventoryFlood(inventory)
       : properties.flood_pct != null
-        ? `${Number(properties.flood_pct).toFixed(1)}%`
+        ? describeFlood({ percent: Number(properties.flood_pct) })
         : null;
     return {
       kind: 'smart-hub',
@@ -241,23 +252,19 @@ export function buildSelection(layerId, feature) {
         'Smart Hub candidate',
       ),
       badge: inventory
-        ? `${inventory.siteId} · ${inventory.spaceType} · ${outside ? 'outside hub' : 'inside hub'}`
-        : `${properties.space_type_label || 'Hub candidate'} · ${outside ? 'outside hub' : 'inside hub'}`,
+        ? `${inventory.siteId} · ${outside ? 'Outside the Cloudburst Hub' : 'Inside the Cloudburst Hub'}`
+        : `${properties.space_type_label || 'Hub candidate'} · ${outside ? 'Outside the Cloudburst Hub' : 'Inside the Cloudburst Hub'}`,
+      floodImpact,
       rows: [
-        row('Site ID', inventory?.siteId),
         row('Address', inventory?.address || properties.address),
-        row('Flood overlap', inventory?.floodSummary || floodOverlap),
         row('Current use', inventory?.currentUse || properties.use_type),
-        row('Surface type', inventory?.surfaceType),
         row('Available space', inventory?.availableSpace),
-        row('Managing organization', inventory?.stewardship || properties.agency),
         row('Recommended intervention', inventory?.recommendedIntervention),
-        row('Benchmark reference', inventory?.benchmarkReference),
-        row('Hub relationship', inventory?.cloudburstOverlap || properties.hub_relation),
+        row('Reference project', inventory?.benchmarkReference),
         row('BBL', properties.bbl || formatList(properties.bbl_list)),
       ],
       note: inventory
-        ? 'Attributes from the Master Framework SITE INVENTORY. The intervention is the rank-1 option on THE LIST.'
+        ? 'Rank 1 recommendation from the site shortlist. Open Site details for the other options.'
         : properties.notes || properties.hub_reason || '',
       imageUrl: inventory?.imageUrl || null,
       links: inventory?.sourceUrl

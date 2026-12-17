@@ -4,6 +4,8 @@ import {
   referenceContent,
   resultsContent,
 } from '../data/projectTabsContent.js';
+import { describeInventoryFlood } from '../lib/floodCopy.js';
+import FloodMeter from './FloodMeter.jsx';
 
 function Section({ heading, paragraphs = [], bullets = [] }) {
   return (
@@ -45,6 +47,14 @@ function AboutPanel() {
         </ul>
         <p className="fine-print">{credits.teamNote}</p>
       </section>
+      <details className="story-section methods-fold">
+        <summary>Data and methods</summary>
+        {credits.methods.map((paragraph) => (
+          <p key={paragraph} className="panel-copy">
+            {paragraph}
+          </p>
+        ))}
+      </details>
     </div>
   );
 }
@@ -87,9 +97,15 @@ function ReferencePanel() {
                 {site.siteId} · {site.spaceType}
               </span>
             </header>
+            <FloodMeter impact={describeInventoryFlood(site)} />
             <dl>
               {columns
-                .filter((column) => column.key !== 'siteName' && column.key !== 'spaceType')
+                .filter(
+                  (column) =>
+                    column.key !== 'siteName' &&
+                    column.key !== 'spaceType' &&
+                    column.key !== 'floodSummary',
+                )
                 .map((column) => (
                   <div key={column.key}>
                     <dt>{column.label}</dt>
